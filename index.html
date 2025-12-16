@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JA Hub: Абай Жолы - Интерактивті Сабақ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-gold: #ffd700;
+            --bg-dark: #050505;
+            --panel-bg: rgba(20, 20, 30, 0.85);
+            --glass-border: rgba(0, 243, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Dark Gradient Background */
+        .parallax-bg {
+            background: linear-gradient(135deg, #020024 0%, #090979 35%, #00d4ff 100%);
+            height: 100vh;
+            background-attachment: fixed;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: -1;
+            filter: brightness(0.3) contrast(1.1);
+        }
+
+        /* Cyberpunk Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1, h2, h3, .cyber-font {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Glass Panel */
+        .cyber-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .cyber-panel:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .cyber-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+        }
+
+        /* TV Header Style */
+        .tv-header {
+            background: linear-gradient(90deg, #003366 0%, #000 100%);
+            border-bottom: 2px solid var(--neon-gold);
+        }
+
+        .live-badge { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        /* Cyber Inputs & Interactive Elements */
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #333;
+            color: var(--neon-blue);
+            transition: all 0.3s ease;
+        }
+        .cyber-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            outline: none;
+        }
+        
+        .input-error {
+            border-color: red !important;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Tabs Scrollable Container */
+        .tabs-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .tabs-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            display: inline-block;
+            min-width: 120px;
+        }
+        
+        .tab-btn.active {
+            background: rgba(0, 243, 255, 0.15);
+            border-bottom: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        /* Specific Component Styles */
+        .venn-circle {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s;
+        }
+        .venn-circle:hover {
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        .sample-content {
+            display: none;
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px dashed #00ff00;
+            border-radius: 0.25rem;
+            color: #4ade80;
+            font-size: 0.85rem;
+        }
+        
+        .sample-warning {
+            color: #fbbf24; /* yellow-400 */
+            font-weight: bold;
+            font-size: 0.75rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #fbbf24;
+            padding-bottom: 2px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; z-index: 100; left: 0; top: 0;
+            width: 100%; height: 100%; overflow: auto; 
+            background-color: rgba(0,0,0,0.9); backdrop-filter: blur(5px);
+        }
+
+        /* Quiz Styles */
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover { background: rgba(188, 19, 254, 0.2); border-color: var(--neon-purple); }
+        .option-btn.selected { background: rgba(188, 19, 254, 0.5); border-color: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple); }
+        .correct { background: rgba(0, 255, 0, 0.3) !important; border-color: lime !important; }
+        .wrong { background: rgba(255, 0, 0, 0.3) !important; border-color: red !important; }
+        
+        /* Animations */
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Audio System -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playCyberSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            
+            if (type === 'click') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(); osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(400, now); osc.frequency.linearRampToValueAtTime(800, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                osc.start(); osc.stop(now + 0.5);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(); osc.stop(now + 0.3);
+            }
+        }
+
+        function toggleSample(sampleId, inputId) {
+            // Егер бірнеше inputId берілсе (мысалы, Task 1 үшін)
+            const inputIds = Array.isArray(inputId) ? inputId : [inputId];
+            let hasValue = false;
+            let targetInput = null;
+
+            // Кем дегенде біреуінде жауап бар ма тексереміз
+            for (let id of inputIds) {
+                const el = document.getElementById(id);
+                if (el && el.value.trim().length > 0) {
+                    hasValue = true;
+                }
+                if (el && !targetInput) targetInput = el; // Focus үшін біріншісін сақтаймыз
+            }
+
+            if (!hasValue) {
+                playCyberSound('error');
+                // Барлық input-тарға қызыл түс беру
+                inputIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.classList.add('input-error');
+                        setTimeout(() => el.classList.remove('input-error'), 1000);
+                    }
+                });
+                if (targetInput) targetInput.focus();
+                return; // Тоқтату
+            }
+
+            const el = document.getElementById(sampleId);
+            if (el.style.display === 'block') { 
+                el.style.display = 'none'; 
+            } else { 
+                el.style.display = 'block'; 
+                playCyberSound('click'); 
+            }
+        }
+    </script>
+
+    <!-- Visual Backgrounds -->
+    <div class="parallax-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Header -->
+    <header class="tv-header p-4 flex justify-between items-center shadow-lg relative z-20">
+        <div class="flex items-center gap-4">
+            <div class="bg-blue-600 text-white font-bold px-3 py-1 rounded cyber-font tracking-widest text-xl shadow-[0_0_10px_#00f3ff]">
+                JA hub
+            </div>
+            <div class="text-xs text-blue-300 hidden md:block border-l pl-3 border-gray-500">
+                Әдебиет • 11-сынып • Абай Жолы • «Қайтқанда»
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="openModal()" class="text-cyan-400 hover:text-white border border-cyan-400 px-3 py-1 rounded text-sm uppercase cyber-font hover:shadow-[0_0_10px_#00f3ff] transition-all" onmouseenter="playCyberSound('click')">
+                <i class="fas fa-book-open mr-2"></i> Мәтін
+            </button>
+            <div class="flex items-center gap-2 bg-red-900 bg-opacity-50 px-3 py-1 rounded-full border border-red-600">
+                <span class="w-2 h-2 bg-red-500 rounded-full live-badge"></span>
+                <span class="text-xs font-bold text-red-300 uppercase">Live Lesson</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="w-full bg-black bg-opacity-80 backdrop-blur border-b border-gray-700 sticky top-0 z-10">
+        <div class="tabs-container max-w-7xl mx-auto flex">
+            <button onclick="switchTab('intro')" id="tab-intro" class="tab-btn active py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-play-circle mr-2"></i> Кіріспе
+            </button>
+            <button onclick="switchTab('task1')" id="tab-task1" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-user-friends mr-2"></i> 1-Тапсырма
+            </button>
+            <button onclick="switchTab('task2')" id="tab-task2" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-book-reader mr-2"></i> 2-Тапсырма
+            </button>
+            <button onclick="switchTab('task3')" id="tab-task3" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-balance-scale mr-2"></i> 3-Тапсырма
+            </button>
+            <button onclick="switchTab('task4')" id="tab-task4" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-globe mr-2"></i> 4-Тапсырма
+            </button>
+            <button onclick="switchTab('test')" id="tab-test" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-microchip mr-2"></i> Тест
+            </button>
+            <button onclick="switchTab('outro')" id="tab-outro" class="tab-btn py-4 px-6 text-center cyber-font text-sm font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-flag-checkered mr-2"></i> Қорытынды
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 md:p-8 relative z-0 flex flex-col items-center w-full max-w-7xl mx-auto">
+        
+        <!-- INTRO TAB -->
+        <div id="content-intro" class="w-full animate-fade-in block">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Organization -->
+                <div class="cyber-panel p-6 rounded-lg flex items-center justify-center bg-gray-900/50 md:col-span-2 border-l-4 border-l-blue-500">
+                    <div class="text-center w-full">
+                        <div class="flex items-center justify-center gap-4 mb-2">
+                            <i class="fas fa-user-check text-4xl text-blue-400"></i>
+                            <h3 class="text-xl text-blue-300 font-bold uppercase tracking-wider cyber-font">Ұйымдастыру кезеңі</h3>
+                        </div>
+                        <p class="text-gray-400 text-sm">Сәлемдесу • Түгендеу • Сабаққа дайындық</p>
+                    </div>
+                </div>
+
+                <!-- Title & Images Section -->
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2 bg-gradient-to-r from-blue-900/40 to-black/40">
+                    <h2 class="text-2xl md:text-3xl text-white mb-6 cyber-font font-bold text-center border-b border-gray-600 pb-4">
+                        Тақырыбы: М.Әуезов «Абай жолы» романы. «Қайтқанда»
+                    </h2>
+                    
+                    <div class="flex flex-row gap-6 justify-center items-start mb-6">
+                        <!-- Abai Image -->
+                        <div class="w-32 md:w-48 flex flex-col items-center">
+                            <div class="w-full h-40 md:h-56 overflow-hidden rounded-lg border-2 border-cyan-500 shadow-[0_0_15px_rgba(0,243,255,0.3)] group relative">
+                                <img src="https://www.gov.kz/uploads/2021/8/10/ea2b57aff086ce9c1ac0ef00b3d2f508_original.268536.jpg" alt="Абай Құнанбайұлы" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+                            <p class="text-cyan-300 text-xs md:text-sm mt-2 text-center font-semibold italic">Қазақ халқының ұлы ақыны Абай Құнанбайұлы</p>
+                        </div>
+
+                        <!-- Auezov Image -->
+                        <div class="w-32 md:w-48 flex flex-col items-center">
+                            <div class="w-full h-40 md:h-56 overflow-hidden rounded-lg border-2 border-purple-500 shadow-[0_0_15px_rgba(188,19,254,0.3)] group relative">
+                                <img src="https://abai.kz/content/uploads/2022/08/001-5.jpg" alt="Мұхтар Әуезов" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+                            <p class="text-purple-300 text-xs md:text-sm mt-2 text-center font-semibold italic">Роман-эпопея авторы жазушы Мұхтар Әуезов</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-4 border-t border-gray-700">
+                        <!-- Oku maksaty -->
+                        <div>
+                            <h3 class="text-neon-blue font-bold text-lg mb-2"><i class="fas fa-bullseye mr-2"></i> Оқу мақсаты:</h3>
+                            <ul class="list-disc list-inside text-gray-300 text-sm space-y-1 ml-2">
+                                <li>11.3.1.1 шығарманы ғаламдық тақырыптармен салыстырып, тарихи және көркемдік құндылығын бағалау;</li>
+                                <li>11.1.3.1 көркем шығармадағы кейіпкерлер жүйесін жинақтау мен даралау арқылы өмір шындығын көрсету.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Sabak maksaty -->
+                        <div>
+                            <h3 class="text-neon-purple font-bold text-lg mb-2"><i class="fas fa-tasks mr-2"></i> Сабақ мақсаты:</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                Оқушылар «Абай жолы» романының «Қайтқанда» үзіндісіндегі кейіпкерлер жүйесін жинақтап, олардың іс-әрекеті арқылы өмір шындығын көрсетеді, сондай-ақ шығарманы ғаламдық тақырыптармен салыстырып, көркемдік және тарихи құндылығын бағалайды.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Brainstorming -->
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2">
+                    <h3 class="text-xl text-yellow-400 mb-4"><i class="fas fa-lightbulb mr-2"></i> Ой шақыру (3 мин)</h3>
+                    <div class="bg-gray-900 p-4 rounded border-l-4 border-yellow-500 mb-4 italic text-gray-400">
+                        «Үш күндік жолдың бүгінгі, соңғы күніне бала шәкірт барын салды...»
+                    </div>
+                    <p class="text-white mb-2 font-bold">Сұрақ: Абайдың ішкі күйі қандай? Неге асығып келеді?</p>
+                    <textarea id="input-intro" class="cyber-input w-full h-32 p-3 rounded bg-transparent text-sm" placeholder="Өз ойыңызды осында жазыңыз..."></textarea>
+                    
+                    <div class="mt-2 flex justify-end items-center gap-2">
+                        <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                        <button onclick="toggleSample('sample-intro', 'input-intro')" class="text-xs text-cyan-500 hover:text-white underline">Үлгі жауап</button>
+                    </div>
+                    
+                    <div id="sample-intro" class="sample-content">
+                        <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                        <strong>Үлгі:</strong> Абай сағыныш пен ынтызарлық күйінде. Ол қаланың тар, суық әлемінен құтылып, туған жеріне, анасы мен әжесінің мейіріміне асығуда. Балалық шақ пен еркіндікке деген құштарлық басым.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK 1: Venn Diagram -->
+        <div id="content-task1" class="w-full animate-fade-in hidden">
+            <div class="cyber-panel p-6 rounded-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl text-neon-blue cyber-font">1-Тапсырма: Абайдың даралануы (Жеке жұмыс)</h2>
+                    <span class="text-yellow-500 text-sm"><i class="fas fa-clock"></i> 8 мин</span>
+                </div>
+                <p class="text-gray-400 mb-6">Венн диаграммасы: Бала Абай мен оның серіктері (Байтас, Жұмабай) мінездерін салыстырыңыз.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Abai -->
+                    <div class="venn-circle rounded-lg p-4 h-64 flex flex-col">
+                        <h3 class="text-center text-green-400 font-bold mb-2 text-lg">Бала Абай</h3>
+                        <textarea id="input-task1-abai" class="cyber-input w-full flex-grow p-2 rounded bg-transparent text-sm resize-none" placeholder="Ерекшеліктері... (батылдық, сезімталдық)"></textarea>
+                    </div>
+
+                    <!-- Both -->
+                    <div class="venn-circle rounded-lg p-4 h-64 flex flex-col border-yellow-500/30 bg-yellow-900/10">
+                        <h3 class="text-center text-yellow-400 font-bold mb-2 text-lg">Ортақ қасиеттер</h3>
+                        <textarea id="input-task1-both" class="cyber-input w-full flex-grow p-2 rounded bg-transparent text-sm resize-none" placeholder="Ұқсастықтары... (жолаушы, қазақ)"></textarea>
+                    </div>
+
+                    <!-- Others -->
+                    <div class="venn-circle rounded-lg p-4 h-64 flex flex-col">
+                        <h3 class="text-center text-red-400 font-bold mb-2 text-lg">Байтас пен Жұмабай</h3>
+                        <textarea id="input-task1-others" class="cyber-input w-full flex-grow p-2 rounded bg-transparent text-sm resize-none" placeholder="Ерекшеліктері... (қорқақтық, сақтық)"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex justify-end items-center gap-2">
+                    <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                    <button onclick="toggleSample('sample-task1', ['input-task1-abai', 'input-task1-both', 'input-task1-others'])" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded text-sm transition-colors">
+                        <i class="fas fa-key mr-2"></i> Жауап кілтін көрсету
+                    </button>
+                </div>
+                <div id="sample-task1" class="sample-content mt-4">
+                    <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div><strong>Абай:</strong> Батыл, білімге құштар, сезімтал, табиғатты сүйеді, қауіптен қорықпайды, рухы биік.</div>
+                        <div><strong>Ортақ:</strong> Бір ауылдың адамдары, дәстүрді сыйлайды, Құнанбайдан қаймығады.</div>
+                        <div><strong>Серіктері:</strong> Сақ, үрейшіл, материалдық құндылықтарды ойлайды (ат, киім), қауіпсіздікті бірінші орынға қояды.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK 2: Double Entry Journal -->
+        <div id="content-task2" class="w-full animate-fade-in hidden">
+            <div class="cyber-panel p-6 rounded-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl text-neon-purple cyber-font">2-Тапсырма: Өмір шындығы (Жұптық жұмыс)</h2>
+                    <span class="text-yellow-500 text-sm"><i class="fas fa-clock"></i> 8 мин</span>
+                </div>
+                <p class="text-gray-400 mb-6">«Екі жақты күнделік»: Мәтіннен үзінді және оған сіздің талдауыңыз/көзқарасыңыз.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-0 border border-gray-700 rounded overflow-hidden">
+                    <!-- Header -->
+                    <div class="bg-gray-800 p-3 text-center font-bold text-cyan-400 border-r border-b border-gray-700">Мәтіннен үзінді</div>
+                    <div class="bg-gray-800 p-3 text-center font-bold text-green-400 border-b border-gray-700">Талдау / Пікір</div>
+
+                    <!-- Row 1 -->
+                    <div class="p-4 border-r border-gray-700 bg-gray-900/50 flex items-center">
+                        <p class="italic">«Олар самсаған сары қол. Бұл Есембайда ұдайы жау жатады...»</p>
+                    </div>
+                    <div class="p-2 bg-black/50">
+                        <textarea id="input-task2-1" class="cyber-input w-full h-full min-h-[100px] p-2 rounded text-sm" placeholder="Бұл үзінді ауыл өміріндегі қандай қауіпті көрсетеді?"></textarea>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="p-4 border-r border-gray-700 bg-gray-900/50 flex items-center">
+                        <p class="italic">«Ұры десе, осы елдің өздеріндей қазақтары. Көп болса, киімдері, ер-тұрманы ғана жаман...»</p>
+                    </div>
+                    <div class="p-2 bg-black/50">
+                        <textarea id="input-task2-2" class="cyber-input w-full h-full min-h-[100px] p-2 rounded text-sm" placeholder="Абай неліктен олардан қорықпады?"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex justify-end items-center gap-2">
+                    <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                    <button onclick="toggleSample('sample-task2', ['input-task2-1', 'input-task2-2'])" class="text-xs text-cyan-500 underline">Үлгі жауап</button>
+                </div>
+                <div id="sample-task2" class="sample-content text-left">
+                    <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                    <strong>Талдау:</strong> Бірінші үзінді сол замандағы ел ішіндегі тұрақсыздықты, барымта мен шапқыншылықтың жиі болатынын, қарапайым халықтың үрейде өмір сүретінін көрсетеді. 
+                    Екінші үзінді Абайдың даналығын байқатады: ол ұрыларды "жау" емес, әлеуметтік жағдайы төмен "бауырлары" ретінде көреді.
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK 3: Values Comparison -->
+        <div id="content-task3" class="w-full animate-fade-in hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2 bg-gradient-to-r from-purple-900/40 to-black/40">
+                    <h2 class="text-2xl text-cyan-400 mb-2 cyber-font">3-Тапсырма: Құндылықтар (Топтық жұмыс)</h2>
+                    <p class="text-sm text-gray-300">Құнанбай әлемі мен Руханият әлемін салыстыру.</p>
+                </div>
+
+                <!-- Left World: Kunanbai -->
+                <div class="cyber-panel p-6 rounded-tl-3xl rounded-br-lg">
+                    <h3 class="text-xl text-red-500 mb-4 border-b border-red-500/30 pb-2">
+                        <i class="fas fa-chess-king mr-2"></i> Құнанбай Әлемі
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase">Құндылықтар (Билік, Тәртіп)</label>
+                            <textarea id="input-task3-kunanbai" class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end items-center gap-2">
+                            <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                            <button onclick="toggleSample('sample-task3-1', 'input-task3-kunanbai')" class="text-xs text-red-400 underline">Көмек</button>
+                        </div>
+                        <div id="sample-task3-1" class="sample-content">
+                            <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                            Билік, қатаң заң, сабыр, эмоцияны жасыру, сынау, ел басқару.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right World: Spirituality -->
+                <div class="cyber-panel p-6 rounded-tr-3xl rounded-bl-lg">
+                    <h3 class="text-xl text-green-400 mb-4 border-b border-green-400/30 pb-2">
+                        <i class="fas fa-leaf mr-2"></i> Руханият Әлемі (Зере, Ұлжан, Барлас)
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase">Құндылықтар (Мейірім, Өнер)</label>
+                            <textarea id="input-task3-ruh" class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end items-center gap-2">
+                            <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                            <button onclick="toggleSample('sample-task3-2', 'input-task3-ruh')" class="text-xs text-green-400 underline">Көмек</button>
+                        </div>
+                        <div id="sample-task3-2" class="sample-content">
+                            <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                            Мейірім, махаббат, өнер, аңыз-ертегілер, тарих, рухани еркіндік.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote Analysis -->
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2 border-t-4 border-t-yellow-500">
+                    <h3 class="text-lg text-yellow-400 mb-3">Цитата талдау: «Молда болдың ба? Бойыңдай боп білімің де өсті ме?»</h3>
+                    <input id="input-task3-quote" type="text" class="cyber-input w-full p-2 rounded" placeholder="Бұл сөздің астарында не жатыр?">
+                    
+                    <div class="mt-2 flex justify-end items-center gap-2">
+                        <span class="text-xs text-gray-500 italic">(жазған соң ғана ашылады)</span>
+                        <button onclick="toggleSample('sample-task3-3', 'input-task3-quote')" class="text-xs text-yellow-400 underline">Үлгі</button>
+                    </div>
+                    <div id="sample-task3-3" class="sample-content">
+                        <span class="sample-warning">Ескерту: Бұл қысқартылған үлгі. Сіз көлемді, толық жазыңыз!</span>
+                        Әкелік сынау. Құнанбай баласының тек денесі ғана емес, ақылы мен парасатының да өскенін қалайды.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK 4: POPS Formula -->
+        <div id="content-task4" class="w-full animate-fade-in hidden">
+            <div class="cyber-panel p-6 rounded-lg max-w-4xl mx-auto">
+                <h2 class="text-2xl text-blue-400 mb-6 cyber-font">4-Тапсырма: Ғаламдық тақырып (ПОПС)</h2>
+                <p class="text-gray-300 mb-6 bg-gray-900 p-4 rounded">
+                    <strong>Тақырып:</strong> Қазіргі қоғамдағы жасөспірімдердің рухани және дәстүрлі құндылықтар арасындағы таңдауы. (Абай мысалында)
+                </p>
+
+                <div class="space-y-4">
+                    <div class="flex gap-4">
+                        <div class="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center font-bold text-2xl shadow-[0_0_10px_blue]">П</div>
+                        <div class="flex-grow">
+                            <label class="block text-sm text-blue-300 font-bold">Позиция (Менің ойымша...)</label>
+                            <input type="text" class="cyber-input w-full p-3 rounded" placeholder="Бала Абайдың таңдауы бүгінгі күн үшін де өзекті...">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-16 h-16 rounded-full bg-green-600 flex items-center justify-center font-bold text-2xl shadow-[0_0_10px_green]">О</div>
+                        <div class="flex-grow">
+                            <label class="block text-sm text-green-300 font-bold">Ой (Себебі...)</label>
+                            <input type="text" class="cyber-input w-full p-3 rounded" placeholder="Өйткені рухани құндылықтар адамды...">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-16 h-16 rounded-full bg-yellow-600 flex items-center justify-center font-bold text-2xl shadow-[0_0_10px_orange]">П</div>
+                        <div class="flex-grow">
+                            <label class="block text-sm text-yellow-300 font-bold">Пікір (Мысалы...)</label>
+                            <input type="text" class="cyber-input w-full p-3 rounded" placeholder="Мәтінде Абай қаладан келгенде...">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center font-bold text-2xl shadow-[0_0_10px_red]">С</div>
+                        <div class="flex-grow">
+                            <label class="block text-sm text-red-300 font-bold">Соңғы ой (Қорытынды...)</label>
+                            <input type="text" class="cyber-input w-full p-3 rounded" placeholder="Демек, білім мен дәстүр сабақтастығы...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEST TAB (Existing Logic) -->
+        <div id="content-test" class="w-full max-w-4xl animate-fade-in hidden">
+            <div class="cyber-panel p-6 rounded-lg">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+                    <h2 class="text-2xl text-neon-purple cyber-font">Білімді Тексеру</h2>
+                    <div class="text-xl font-bold text-cyan-400" id="score-display">0 / 20</div>
+                </div>
+                <div id="quiz-container" class="space-y-8 max-h-[60vh] overflow-y-auto pr-4"></div>
+                <div class="mt-6 pt-4 border-t border-gray-700 flex justify-end">
+                    <button onclick="checkAnswers()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-3 px-8 rounded shadow-lg transform hover:scale-105 transition-all cyber-font" onmousedown="playCyberSound('click')">
+                        Нәтижені Көру
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OUTRO TAB -->
+        <div id="content-outro" class="w-full animate-fade-in hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Reflection -->
+                <div class="cyber-panel p-6 rounded-lg">
+                    <h2 class="text-2xl text-white mb-4 cyber-font"><i class="fas fa-brain mr-2"></i> Рефлексия</h2>
+                    <p class="text-gray-400 mb-2">«Бір сөйлем» әдісі: Сабақтан алған ең маңызды ойыңыз.</p>
+                    <input type="text" class="cyber-input w-full p-4 rounded text-lg" placeholder="Мен бүгін..." onchange="playCyberSound('success')">
+                </div>
+
+                <!-- Homework -->
+                <div class="cyber-panel p-6 rounded-lg border-green-500/30">
+                    <h2 class="text-2xl text-green-400 mb-4 cyber-font"><i class="fas fa-home mr-2"></i> Үй тапсырмасы</h2>
+                    <ul class="list-decimal list-inside text-gray-300 space-y-3">
+                        <li>«Қайтқанда» үзіндісіндегі эпикалық және лирикалық элементтерді талдау.</li>
+                        <li>
+                            <span class="italic text-yellow-400">«Аға сұлтан ұлық бар, Елге мәлім қылықтар...»</span>
+                            <br>Осы үзіндіні қазіргі қоғаммен байланыстырып, эссе жазу.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer News Ticker -->
+    <div class="fixed bottom-0 left-0 w-full bg-black border-t border-cyan-800 h-10 flex items-center overflow-hidden z-20">
+        <div class="bg-cyan-800 text-black font-bold px-4 h-full flex items-center z-10">JA FEED</div>
+        <div class="whitespace-nowrap animate-marquee text-cyan-400 text-sm flex items-center">
+            <span class="mx-8">«Үш күндік жолдың бүгінгі, соңғы күніне бала шәкірт барын салды...» •</span>
+            <span class="mx-8">«Молда болдың ба? Бойыңдай боп білімің де өсті ме?» — Құнанбай •</span>
+            <span class="mx-8">«Шүкірлік, әке, хазіреттің рұқсатын, фатихасын алып қайттым.» — Абай •</span>
+            <span class="mx-8">«Өзі, тіпті көшелі кісі боп қапты!» — Майбасар •</span>
+            <span class="mx-8">«Ана құшағы!.. Зере бәйбіше: «Қарашығым, қоңыр қозым...» •</span>
+            <span class="mx-8 text-yellow-300 italic">«Шырағым, ержетерсің... Шындасаң, шыңға жетерсің!» — Барлас ақынның батасы •</span>
+        </div>
+    </div>
+
+    <!-- Text Modal -->
+    <div id="textModal" class="modal">
+        <div class="bg-gray-900 w-11/12 md:w-3/4 mx-auto mt-10 rounded-lg border border-cyan-500 shadow-2xl h-[85vh] flex flex-col relative">
+            <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800 rounded-t-lg">
+                <h2 class="text-xl text-cyan-400 cyber-font">Мәтін: «Қайтқанда» (Толық нұсқа)</h2>
+                <button onclick="closeModal()" class="text-red-500 hover:text-red-400 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto text-gray-300 leading-relaxed font-serif text-lg">
+                <h3 class="text-center font-bold text-xl mb-4 text-white">ҚАЙТҚАНДА</h3>
+                <p class="mb-4">Үш күндік жолдың бүгінгі, соңғы күніне бала шәкірт барын салды. Қорықтан күн шыға атқа мінейік деп асыққан-ды. Бұны қаладан алып қайтқалы барған ағайыны Байтасты да таң атар-атпаста өзі оятып тұрғызып еді.</p>
+                <p class="mb-4">Күнұзын аттан да түспей, өзге жүргіншілерден оқ бойы алда отырған. Кей-кейде өзіне таныс Көкүйірім мен Буратиген, Тақырбұлақ сияқты қоныс-құдықтардың тұс-тұсына келгенде бала оқшау шығып, астындағы жарау құла бестісін ағызып-ағызып та алады.</p>
+                <p class="mb-4">Арттағылар Байтас пен жорға Жұмабай:<br>- Мына баланың ауылға асығуын-ай!<br>- Сорлы бала қыстай ішқұса болып қалған-ау, деседі. Бала шәкірт ұзап кеткенде, бұлар да еріксіз желе шоқырақтап шауып отырып, қуып жетеді. Жорға Жұмабайдың тақымында қара шоқпары бар. Байтастың да аяғының басына ілген ұзын қайың сойылы бар-ды.</p>
+                <p class="mb-4">Тақырбұлақ тұсына келгенде Байтастар баланы жеке шабудан тежеп:<br>Енді бізден ұзап кетпе! Анау Есембайдың жырасын білесің ғой!.. Ұры жатады... - деді. Сені мен бізді манадан көріп отыр! «Қоқырақтап жалғыз шабатын неме екен, түсіріп, атын әпкел өзінің!» дейді де, сені төбеден бір-ақ нұқып, мына бәйге бестіңді алады да, кете барады, - деді Жұмабай да. - Е, сендер ше? Сендер беріп жібересіңдер ме?</p>
+                <p class="mb-4">- Ойбай, бізде не қауқар бар? Біз екеу-ақ...<br>- Олар самсаған сары қол. Бұл Есембайда ұдайы жау жатады. Тек бізді өзіміздің елдің адамы деп аман қалдырмаса, жер жаман, Жұмабай шошыта сөйлегісі келеді. Баланың қытығына тиетіні осы жері.</p>
+                <p class="mb-4">- Әйтеуір, сендерден дәрмен жоқ екен. Ендеше бірге жүрдім не, жеке жүрдім не? Ал кеттім! - деп соқтырта жөнелді. Бұл Тақырбұлақтан өте бергенде бастағаны еді.</p>
+                <p class="mb-4">Содан жаңағы қауіпті деген Есембайға жеткенше, артына бірде-бір қара- ған жоқ. Көз ұшына кетіп ұзап алып, ылғи жапа-жалғыз шауып отырған. Жолдың бұл тұстары ылғи белес-белес болатын. Осы қазіргідей боп жұрт Шыңғысқа, жайлауға қарай көшкенде елсіз боп қалатын жер. Алыстан жолды бағып отыратын тұрғылары бар. Тақ иек артпадан, өкпе тұстан жүргіншіге жауды қоян-қолтық, құшақтастыра түсіретін ұры сай, жасырын жыралары да бар.</p>
+                <p class="mb-4">Бұдан бұрынғы екі күндік жолда үлкендер жылдам жүрмей, баланың шыдамын әбден тауысқан-ды. Ол сондықтан бүгін, ауылға жететін күні үлкендерді еріксіз қатты жүргізудің айласын тапқанына дән ырза. Күні бойы осылай етуге байлаған.</p>
+                <p class="mb-4">- Бала деген қорқар болар еді. Ес бар ма өзінде, пәруәрдігер, Байтас бабын таба алмай басын шайқайды. Жұмабай әбден болмаған соң:<br>- деп Кап, мынаның баласы!.. «Мен бөрінің бөлтірігімін» деп келеді-ау! Кой, не де болса, қалмайық енді. Байтас, жүр!- деп шаба жөнелді. Екеуі де жарыса бастады.</p>
+                <p class="mb-4">...Бала шәкірт ауылға асыққан, лепірген күйіне қайта келіп, тағы да тебіне жөнелді.<br>- Уа, қой деймін, бала! Ат зорықтырасың! Жапа-жалғыз ұзап кетіп, жауға жем боласың! - деп екі жолдасы тағы тежей бергісі келді.</p>
+                <p class="mb-4">Бірақ қаладан, жабырқау медреседен жаңа құтылып, енді үйіне, ауылға жетуге асыққан бала шәкірт ол сөздерді тыңдайын деп ойысқан жоқ. Үлкендер қорыққан Есембай да, тіпті ұрылар да Абайға сондайлық жат, суық боп көріне алмады. Ұры десе, осы елдің өздеріндей қазақтары. Көп болса, киімдері, ер-тұрманы ғана жаман; қолдарында сойылдары ғана бар. Ондай ұрылар жайында Абайдың естіген әңгімелері соншалық көп. Кейде, тіпті сарытоқым ұры болған ел ішіндегі үлкендердің өз аузынан естіген әңгімелері де ұмытылмайтын. Қайта бір кездесіп, дәл жауға шапқан пішіндерін көрсем деген іште жүрген ынтықтығы да болатын...</p>
+                <p class="mb-4">Қорықтан шыққалы таңертеңнен бері бөгелместен тартқан үш салт атты аттарын қан сорпа қылған қалпында, кешкі екінді кезінде Көлқайнардағы Құнанбай ауылына, Абайдың өз шешесі Ұлжанның отырған ауылына кеп жетіп еді. Көлқайнар суы мөлдір, мол бұлақ болғанмен, кең қоныс емес. Жайлауға қарай, Шыңғыс асқалы беттеп келе жатқан елдің үш-төрт ауылы қоныпты.</p>
+                <p class="mb-4">Бұның бәрі «Құнанбай ауылы» деп аталады. Өзінің ауылы мен жа- қын туысқандарының ауылдары. Көлемі аз бұлақтың айналасына жиі қонған ауылдардың үйлері де, шұбыртқан малы да, адамдары да кешкі мезгілде ыю-қию араласып жатқан сияқты. Жерошақтардан шыққан түтіндері де біріне-бірі қосылып ұласып, тұтасқан көкшіл мұнардай тарайды. Үрген иттер, мал қайырған айғайлар, маңыраған қой, қозы шулары араласып жатыр. Кешкі суға келе жатқан қалың жылқының кісіней шапқан дүбірі, шаң- тозаны болсын немесе оқта-текте азынай кісінеп, үйірін іздеп шапқан, мінуден босаған жас айғырлар дауыстары болсын барлығы да осы отырған ауылдардың осы кештегі тіршілік тынысын білдірген сияқты. Баланың барынша сағынған көрінісі. Қазір жүрегін аттай тулатып, соншалық қуантып, еркін алған көрінісі. Жүргіншілер бұлақтың дәл қасына ең жақын қонған ауылға келе жатыр. Ортасында бес үлкен ақ үй бар, көп үйлі ауыл - Абайдың екі шешесі Ұлжан мен Айғыздың ауылы.</p>
+                <p class="mb-4">Осы ауылдың шеткі үйлерін сырттап, кешкі жайылымға, батыс жаққа қарай жаңа өріп бара жатқан бойдақ қойдың ішін аралап, ортадағы үлкен үйлерге қарай беттеп келе жатқан үш аттыны бұл ауыл тез таныды. Әсіресе қораның ортасында қосақталған қойды сауып отырған қатындар бұрын көрген екен. Етектерін белдеріне қайырып түріп алған, алжапқыш тартқан қалыптарымен, қолдарына шелектерін ұстасып, жүргіншілерге карап:<br>- Қалашылар, қалашылар келеді!<br>- Анау Абай, Абай ғой, айналайын-ай! Апасына айтайыншы, - деді... - Бәсе, Телғара ғой... жаным-ау, мынау... Телғара! Әпкеме айтайын- деп жеңге де үлкен үйге қарай ұмтылысқан.</p>
+                <p class="mb-4">Сағынған баласының келер мөлшерін Байтас кеткеннен бері шешесі Ұлжан да есептеп, осы бүгінге ұйғарып жүр еді. Қырықтың ішіне жаңа кіріп, семіз тартып қалған сары-қызыл бәйбіше жаңағы дауыстарды түгел естіді. Өз үйінен шығарда, төрде отырған енесі Зерені де хабарландырып, сүйемелдеп ерте шықты.</p>
+                <p class="mb-4">Құлағы көптен мүкіс тартқан кәрі әжесінің ең бір жақсы көретін немересі Абай-ды. Оны есінен шығармай, дұғасына кіргізіп, тілеуін тілеп отыратын.</p>
+                <p class="mb-4">Аттылар үйдің сыртына келе бергенде алдарында, сол үлкен үй мен күншығыс жағына тігілген қонақ үйдің екі арасында бұларды күткен бір топ жан тұр екен. Жаңағы шешелерден басқа: жеңгелер, көрші үйлердің қатындары, бірен-саран тыста жүрген шал-кемпір, онан соң осы ауылдың барлық үйлерінен шығып, жүгірісіп келіп жатқан балалар бар. Бұл топқа қарай ауылдың үлкендері де жан-жақтан дабырлап сөйлеп, ағылып келіп жатыр.</p>
+                <p class="mb-4">Осы жиынға қараған бетімен, екі жолдасынан озып кеп бұрын түскен Абайдың атын біреу алып кете берді. Бала көп ішінен, ең алдымен өзінің шешесін көріп, соған қарай жүре беріп еді, шешесі анадай жерде тұрып:<br>- Әй, шырағым, балам, әуелі ар жағыңда әкең тұр... Сәлем бер! - деді. Абай жалт қарап барып, жаңа көрді. Анадай жерде, қонақ үйдің сыртында, қасында екі-үш үлкен кісі бар әкесі Құнанбай тұр екен. Ыңғайсыздықпен қысылып қалған бала шешесінің сондайлық салқын сабырының мәнін ұқты да, әкесіне қарай тез бұрылды. Байтас пен жорға Жұмабай да анадайдан аттарынан түсіп жаяулап жетектеп, Құнанбайға қарай келеді екен. Бірақ өңі сұп-сұр, зор денелі, бурыл сақалды Құнанбайдың жалғыз көзі бұларда емес. Батыс жақтан 4-5 атты жолаушы келеді екен. Арты Қыдырдан шыққан жолаушылар тәрізді. Өздері өңшең толық денелі, үлкендер сияқты. Құнанбайдың бүгін әдейі тосып отырған адамдары болу керек. Ол соларға қарап тұр.</p>
+                <p class="mb-4">Байтас пен Жұмабай тақай бергенде, Абай да қасына кеп қалып еді. Үшеуі бірдей жамырай сәлем берді. Құнанбай тез бұрылып сәлемдерін алды да, қысқа ғана амандық сұрады. Тұрған орнынан қозғалған жоқ. Баласын қасына да шақырмады. Азғантай уақыт Абайға қарап алып: Балам, бойың өсіп, ержетіп қалыпсың-ау! Молда болдың ба? Бойындай боп білімің де өсті ме?- деді. Кекету ме, жоқ, күдік пе? Немесе шынымен жай білгісі келгені ме?</p>
+                <p class="mb-4">Бала ес білгеннен бері қарай әкесінің қабағын жұтаң қыста күн райын баққан кәрі бақташыдай бағып, танып өскен. Әкесі де бұл баласының сондай сезгіштігін өзге балаларынан артық санаушы еді. Ұялғанды, жауап айтпағанды кешірмейтін әке мінезі Абайға мәлім. Ол сабырлы, момын пішінмен:<br>- Шүкірлік, әке, деп біраз тұрды да, ат барған соң, дәріс тамам болмаса да, хазіреттің рұқсатын, фатихасын алып қайттым, - деді. Тіпті, ересек адамша сөйлеп қапты. Баланың бұл ерте әзірлеген жауабы еді.</p>
+                <p class="mb-4">... Майбасар Абайдың жауабын ұнатып тұрып:<br>- Өзі, тіпті көшелі кісі боп қапты! - дей беріп еді, Құнанбай оның сөзін аяқтатпастан Абайға:<br>- Бар, ана шешелерің жаққа бар, амандас, балам! - деді. Абайдың күткені де сол еді. Әлі тосып, бар қозғалысын алыстан қарап, әңгіме етіп тұрған шешелерге қарай бұрылғанда, Абай қайтадан өзінің жасына лайық қуанышты бала қалпына келе қалды...</p>
+                <p class="mb-4">Барлық үлкеннің құшағына амалсыз кезек-кезек кіріп болып, енді сытылып, шешесіне қарай баса берді. Абайдың өз шешесі Ұлжан мен екінші шешесі, сұлу жүзді Айғыз қатар тұр екен.</p>
+                <p class="mb-4">Бала топтан шыға бергенде, Айғыз күліп:<br>Пай, баламыздың бетінен сүйер жер де қалдырмады-ау, паңдана күлді де, Абайды көзінен сүйді.<br>Кезек өз шешесіне келгенде, ол сүйген жоқ. Қатты бір қысып, бауырына басып тұрды да, маңдайынан иіскеді. Абайдың әкесіндегі тартымды салқындық шешесіне де көптен бергі мінез болған. Бала осыдан арғыны күтпеуші еді. Бірақ бауырына басқанның өзінде де Абайдың жүрегін қатты-қатты соқтырған аса бір өзгеше жақындық білінді. Ана құшағы!.. Ұлжан көп ұстаған жоқ.<br>- Әжеңе бар, әнеки! деп үлкен үйдің алдына қарай бұрып жіберді. Кәрі әжесі Зере бәйбіше таяғына сүйеніп, ұрсып тұр екен.<br>- Жаман неме, маған бұрын келмей, әкеңе кеттің-ау! Жаман неме! дей беріп, қасына, құшағына немересі барғанда, «жаман неменің» артынан лезде: Қарашығым, қоңыр қозым... Абайжаным... деп кемсеңдеп, жылауға айналып кетті.</p>
+                <p class="mb-4">Әжесін құшақтаған бойында үлкен үйге кірген Абай ымырт жабыл- ғанша осында болды. Шешелері бұған біресе қымыз, біресе тоңазыған ет, біресе шай ұсынып тықпалай берсе де, баланың бойына ас батпады. Жөндеп ішкен де жоқ. Күні бойғы аштығы да ұмытылған сияқты.</p>
+                <p class="mb-4">Биыл Абайдың жасы он үшке толған еді. Денесі де бір аралық кейіпте. Бойы өскен. Қол-аяғы ұзарған. Бұрын мұрны шолақтау болушы еді, биыл біраз ұзарып қалыпты. Бет бейнесі баладан гөрі ірілеңкіреп, бала бозбалалық қалпына бейімденген. Бірақ әлі сол мүсінде үлкендік жоқ. Толық, балғын емес. Сидиып, арықтап, құр созылған сияқты. Күн көрмей өскен, реңі солғын, бойшаң ғана өсімдік бейнелес.</p>
+                <p class="mb-4">Бұрын қара болушы еді, бетінің қызылы да бар еді. Қазірде қаладан қайтқандық және ауру қосылғандық бар ма, әйтеуір бозшылданған. Сұйықтау қоңыр шашының арасынан бас құйқасы да қылаңданып көрінеді. О да ауырғандық пен күн көзінде болмағандық белгісі.</p>
+                <p class="mb-4">Абайдың осы сияқты қалпына ендігі мінез машығы да бір алуан боп өзінше үйлесті. Ол атқа мініп жүруге жарағанымен, үйден көп шықпайды. Өзге баладан гөрі басқа бір ермек, бөлек, бір дос тапты. Онысы, әсіресе әжесі. Одан қала берсе шешесі. Абай биыл ғана анық бағалады. Бұның әжесі біртүрлі шебер әңгімеші екен. Қызық сөйлейді. Әңгімесінің барлық жерін дәмді ғып, қызықтырып айтады. Әуелі Абай ауыра бастағанда бір күні кешке ұйықтай алмай жатып, әжесінен әңгіме айтуды сұрады. Сонда ол ойланып отырып:<br>Е-е... Бұлдыр-бұлдыр күн өткен. Бұрынғыда кім өткен? деп кішкене тақпақтап бастап еді. Абай соны ұғып қапты. Келесі жолы әңгіме сұрағанда әжесін тізесінен ақырын қағып:<br>- Е-е... Бұлдыр-бұлдыр күн өткен. Бұрынғыда кім өткен? - деп тағы да әңгіме тілегенін білдіруші еді.</p>
+                <p class="mb-4">Әжесі әуелде көп-көп ертектер айтқан. «Еділ-Жайық», «Жұпар қорығы», «Құла мерген» бәрі де айтылды. Оның әңгімелерін түсте де, кешке де, тіпті көш бойы да Абай айтқыза беретін болды.</p>
+                <p class="mb-4">Бертін келе, тәуір болып алған соң, әжесінен тағы бір әңгімелер тапты. Ол осы ел ішінде Зеренің жасынан бергі көргені, естігені жайындағы әңгімелер.... Кейде әжесі шаршап, айтпай қойса, өз шешесіне жабысатын. Ұлжан да көп әңгіме білуші еді. Және ол көбінесе өлеңді сөзді жиі айтады. Оқымаған шешесінің әлі күнге ұмытпай, білдірмей сақтап жүрген зейініне таңғалады. Нелер ескі заман жырларын, айтыс, өсиет, әзілдерін де көп айтып береді. Екі анасын көңілдендіріп тағы айтқызу үшін кейде өзі де қаладан әкелген кітаптарының ішінен «Жүсіп-Зылиқа» сияқты қиссаларды оқып береді. Әндетіп, мақамдапқояды. Шешелеріне ұғымсыз болған түрік тілінің жеке сөздерін жолшыбай қазақшалап отырады. Осымен қайта көңілдендіріп алып, ескі әңгімелерді тағы айтқызады.</p>
+                <p class="mb-4">...Сондай шеше әңгімелеріне бар бейілін беріп жүрген күндердің бірінде бұл үйге екі бөгде қонақ келіп қонды. Бірі қартаң, бірі жас қонақ. Жасын Абай біледі. Таныған жерде қуанып кетті. Ол былтыр жайлауда келіп, осы үйде үш күндей жатып, «Қозы Көрпеш-Баянды» жырлап берген Байкөкше деген жыршы. Қасындағы қартаң кісіні Абай өзі білмегенмен, шешесі әбден таниды екен. Қонақтармен жай сұрасып, амандасып болған соң, Ұлжан Абайға карап жымиып:<br>Ал, балам, әжең екеуімізді қажай беруші едің, әңгіме-жырдың дүкені, міне, жаңа келді. Мына кісі Барлас деген ақын! - деді.</p>
+                <p class="mb-4">Шоқшалау ғана ақ сақалы бар келбетті келген, зор дауысты, ақ сары кісі Барлас Абайға салғаннан ұнады. Білгенін ішіне бүгіп, ундемей отырған өзге үлкендердей емес. Барлас іле сөйлеп кететін жарқылдақ, ашық. Осы үйде талай күннен жатып жүрген, ауыл адамы сияқты.<br>- Е, балам, «шешенің судай төгілген, тыңдаушың бордай егілген» дегендей, сөйлеуді де, тыңдауды да сүйген ел — ел дағы. Тыңдауға өзің жалықпасаң, айтуға Байкөкше жалықпас! деп жас жолдасына қарап, күліп қойды.</p>
+                <p class="mb-4">Жайлауға келіп қонғалы бөгде қонақтар келгіш еді. Барлас Сыбан болатын. Жайлауға қоныстары жақындаған соң, жылдағы дағдысы бойынша осы ауылдарға амандаса келген екен. Жолшыбай Мамай ішінен Байкөкше қосылыпты. Ол Барластың ақын шәкірті. Жылда осылайша қасына еріп, бірнеше айды бірге өткізуші еді.<br>- Үй іші тегіс қош алған соң, екі ақын да оңай шешілді. Осы түнде ас піскенге шейін Барлас «Қобыланды батыр» жырын жырлады. Абайдың қазақ аузынан да, кітап ішінен де өмірі естіп білмеген ең бір сұлу, ең бір әсерлі, күшті жыры осы еді. Барлас жырын бітіріп, қол жуғалы қамданған уақытта Абай:<br>- Мұны айтқан кім? Осы өлеңді шығарған кім екен? деп бағанадан бері өзін сүйіндірген ақынның атын білмек еді.</p>
+                <p class="mb-4">- Әріден келе жатқан деседі-ау, балам, бұның түбін... - деді. Қобыландының қоштасқаны, Тайбурылдың шабысы, Қазан мен Қобыландының жекпе-жегі Абайды әсіресе елтіткендей болатын. Жат- канда көпке дейін алағызып ұйықтай алмады. Ертеңіне Ұлжан Барлас пен Байкөкшені жібермеді. Жүрмеңдер. Асықпай әлі біраз күн қонақ боп жатып кетіңдер, деді. Бұл - Абайдың тілегі. Абай бұрын тағылым, үлгі кітапта; білім, өнер медреседе ғана деп түсінетін. Оған дастан шебері Низами, Науаи, Физулиде; мұң нәзігі Шайх-Сағди, Хожа-Хафизде, батыр жыры Фердаусиде көрінетін.</p>
+                <p class="mb-4">Қазақта нелер «Баян-Көрпеш», талай «Ақбала-Боздақтар» барын анық білмеуші еді. Тілі ұғымды, өмірі таныс болғаннан ба немесе Барлас пен Байкөкшенің кезектесіп айтқан жырларының кейде шырқаған, кейде қалқып баяула- ған, кейде лекітіп соқтырып, ескектете желген әнінен бе? Бебеу қаққан қоңыр, майда баяу домбырадан ба? Қалайда болса, Абай бұл күнге шейін өмірінде дәл осы Барлас, Байкөкше баян еткен дастан, жырларға барабар еш нәрсе есітпеген сияқты болды. Күндіз де, түнде де Барластардың қасынан шықпайды. Екі ақын Ұлжан үйін барлық осы үлкен ауылға қанбазардай қалың жиын үйі қып жіберді.</p>
+                <p class="mb-4">Бие байлап болғаннан кейін, түске жақын ауыл қымызға жиылады. Қыза отырып, жыр тыңдайды. Күндіз ылғи ұзақ жырлар жырланады. Немесе әредікте шешендер, ділмарлар айтқан тақпақ, тартыс, билік, даулар айтылады. Ал ел айығып оңаша қалғанда, Барлас өз жырларына Асанқайғы, Бұқар жырау, Марабай мен Жанақ, Шортанбай, Шөже, Сыбанбай, Балта, Алпыс ақын бәрін қоса, өзі құрбы өзге ақындар айтқан жырларды термелеп кетеді. Бұлардың ішінен заман зарын, көп мұңын шертетін сөздерді, әсіресе бөліп айтады. Барлас біреуді мақтап, біреуден сұрап жырлайтын ақын емес.Абай мен шешелерінің кешкі уақытта тыңдаған жырларының көбі Барластың өзі сүйген құлақ күйі сияқты термелер болады. Мұндай кезде Барлас Абайға күндізгі Барластан тіпті басқа боп көрінеді. Қызықты, қызуды, қыздырманы ғана айтатын күлкіші, сауықшыл Барлас емес. Кешкі кездерде ол бір үлкен өсиетші, кейде шерлі қарт сияқтанады. Сондай-сондай кездерде өзінің де ішін ашып:</p>
+                <p class="mb-4">...- Әйтеуір үлкен қасиеті болымсызды дардай ғып мақтай беретін әдеті жоқ екен. Ел ақтаған ақын емес қой. Сөзін ұғып ал осының! - деп коюшы еді Ұлжан. Тындай келе Абай Барластан тағы бір соны сөздер есітті. Ол осы заманның ұлығы мен бегін айтқан, сынап-мінеп айтқан сөздер. Бір терменің ішінде Барлас: деп бір кетті.<br>Аға сұлтан ұлық бар, Елге мәлім қылықтар, «Өл» дегенде өлмесең, «Жүр» дегенде жүрмесең, Малы құрым құрықтар, Кісен салып құлыптар! -</p>
+                <p class="mb-4">Абай әкесінің үйде жоғын еске алып, «келмей-ақ қоя тұрса екен», «қыдыра түссе екен» деуші еді. Шынында да, Барластар келгелі Құнанбай бұл үйіне кеп қонған емес. Ол бір топ үлкендермен ел аралап, жолаушылап кеткен. Ұлжанның Барласты жібермегені де сол. Ақын мен әнші Құнанбай жоқта болмаса, мұның ауылына онша үйір боп, бой жазып жата алмайтын.</p>
+                <p class="mb-4">Барлас «ұлық пен бек» дегенде кімді айтады? Онысын ашпайды. Бірақ Абай оның мұндай жырларын ылғи өзінше ұғады. Мысалдың көбін жақыннан іздейді. Бірақ бұл бала да сырын, ойын ешкімге ашпайды.<br>Старшын дейтін әкім бар, Пайдасын көрер жақындар. Қалың елі тек жемі Боранды күн тиіскен Аш қасқырдай тақымдар... Бұл - старшын Майбасар» деп ойлайды Абай.</p>
+                <p class="mb-4">... Жарлы, зарлы демейді, Кеңінен ашып көмейді, Түгіменен түйесін Жұтам десе, қай сорлы Қалтқы болып бөгейді? Соны көріп ақынның Аса түсіп ағы да Әжімі де көбейді, - деп <<аһ ұрғандай» боп кеткенде, Абай Барластың қайғысын да танығандай болады. «Ел ұйытқысы шайқалды» дейді. Бұрын Абайдың естімеген зар- шері сияқты.</p>
+                <p class="mb-4">Беті-түсі айқын болмаса да, әр заманда, әр жерде күңіреніп, қайғы шеруін тартып жатқан кәрі әжесі сияқты, көп жасаған, көп қайғыны көрген, үлкен бір шері бар. «Ол кім?..» — дәлін, барын Абай біле алмайды. Осы жолы Абай әрі өзі ысылып, әрі шешесі арқылы салмақ салып, Барлас пен Байкөкшені дәл бір айдай жібермеді. Бұл уақыттарда жас бала Барлас, Байкөкшемен біржолата дос, жақын боп алды. Бертін келе түнде ол Барластың қойнына кіріп те жатады. Күндіз барынша күтеді. Мұның ұғымтал зеректігіне қатты ырза боп, шын сүйсінген Барлас бір оңашада, жай ғана тақпақтап:</p>
+                <p class="mb-4">Шырағым, ержетерсің, Ержетсең, сірә, не етерсің, Алысқа шырқап кетерсің, Шындасаң, шыңға жетерсің, деп кеп Абайға домбыраны ұсынды.</p>
+                <p class="mb-4">- Міне, балам, осы менің батам болсын. Тіпті шынымен мейірім түсіп, айтқызып отыр, деді. Абай ыңғайсызданып қысылды да, үндемеді. Бұл «Барластар ертең жүреді» деген түнде, ас алдында болған сөз еді.</p>
+                <p class="mb-4">Ертеңінде ақындар аттарын ерттеп, жүрерге тақағанда, Абай шешесін тысқа шығарып алып:<br>Апа, екеуіне де жақсы қып тұрып сый беріп аттандыршы! Ұлжан үндеген жоқ. деді. Қонақтар қымыз ішіп болып, енді қоштасарға келгенде Ұлжан Барласқа қарап, бір сөз айтатындай пішін білдірді. Қонақтар іркіліп қалған еді.<br>Мынау балам оқудан қайтқалы сүле науқас боп, арыла алмай қойып еді. Сендер келгелі жақсы сөздеріңмен ем әкелгендей болдыңдар. Қадамы құтты қонақ болдыңдар!- деді.</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .animate-marquee { animation: marquee 25s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    </style>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            // Hide all content blocks
+            const contentIds = ['intro', 'task1', 'task2', 'task3', 'task4', 'test', 'outro'];
+            contentIds.forEach(id => {
+                const el = document.getElementById('content-' + id);
+                if(el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('animate-fade-in');
+                }
+            });
+
+            // Show selected
+            const content = document.getElementById('content-' + tabId);
+            content.classList.remove('hidden');
+            content.classList.add('animate-fade-in');
+        }
+
+        function openModal() { document.getElementById('textModal').style.display = 'block'; }
+        function closeModal() { document.getElementById('textModal').style.display = 'none'; }
+
+        // --- QUIZ DATA & LOGIC (Reused & Updated) ---
+        const questions = [
+            { type: 'single', points: 1, q: "Мәтіндегі Құнанбайдың «Молда болдың ба?» деген сұрағының астарында қандай психологиялық нюанс басым?", options: ["Абайдың діни біліміне деген шынайы қызығушылық", "Баласын ұзақ көрмегендіктен туған сағыныш", "Қаладан оралған баласының болмысына деген сыни көзқарас пен күдік", "Молда болудың мансаптық маңызын түсіндіру"], ans: 2 },
+            { type: 'multiple', points: 2, q: "Абайдың қаладан оралғандағы сырт келбетіндегі өзгерістерді табыңыз (Бірнеше дұрыс жауап).", options: ["Бойы өскен, қол-аяғы ұзарған", "Толықсып, бетіне қан жүгірген", "Өңі бозғылт, реңі солғын", "Шоқша сақал қойған", "Мұрны біраз ұзарып қалған"], ans: [0, 2, 4] },
+            { type: 'order', points: 2, q: "Абайдың ауылға келгеннен кейінгі іс-әрекеттерін дұрыс ретпен орналастырыңыз.", items: ["Зере әжесіне барып құшақтасуы", "Құнанбайға барып сәлем беруі", "Ұлжан мен Айғызға амандасуы", "Ең алдымен Ұлжанға қарай жүруі"], ans: [3, 1, 2, 0] },
+            { type: 'match', points: 2, q: "Кейіпкерлерді олардың мәтіндегі рөлімен немесе сипаттамасымен сәйкестендіріңіз.", pairs: [{ left: "Барлас", right: "Абайға бата беріп, домбыра ұсынған ақын" }, { left: "Майбасар", right: "Абайдың жауабын ұнатып, сөзге араласқан" }, { left: "Зере", right: "Көптен бері дұғасында сақтаған мейірім иесі" }, { left: "Байтас", right: "Қаладан алып қайтқан жолсерік ағайын" }] },
+            { type: 'text', points: 2, q: "Барлас ақын «Аға сұлтан ұлық бар...» деп жырлағанда, Абай іштей кімді меңзеді деп ойлады? (Есімді жазыңыз)", ans: ["Майбасар", "Майбасарды", "Майбасар старшын"] },
+            { type: 'single', points: 1, q: "Абайдың «Шүкірлік, әке...» деген жауабы оның қандай қасиетін көрсетеді?", options: ["Жасқаншақтығын", "Діншілдігін", "Сабырлылығы мен тапқырлығын", "Құлшынысының жоқтығын"], ans: 2 },
+            { type: 'multiple', points: 2, q: "«Есембай жырасы» қандай сипаттамаға ие?", options: ["Құнанбайдың жайлауы", "Ұрылар жататын қауіпті жер", "Тақ иек артпасы бар жер", "Абайдың туған жері", "Жүргіншіні қоян-қолтық түсіретін сай"], ans: [1, 2, 4] },
+            { type: 'match', points: 2, q: "Сөйлемдерді кім айтқанымен сәйкестендіріңіз.", pairs: [{ left: "«Молда болдың ба?»", right: "Құнанбай" }, { left: "«Анау Есембайдың жырасын білесің ғой!..»", right: "Байтас/Жұмабай" }, { left: "«Әуелі ар жағыңда әкең тұр...»", right: "Ұлжан" }, { left: "«Өзі, тіпті көшелі кісі боп қапты!»", right: "Майбасар" }] },
+            { type: 'single', points: 1, q: "Барлас ақынның Абайға ұнаған басты қасиеті?", options: ["Байлығы", "Айтысқаны", "Жарқылдақ, ашық мінезі", "Мақтағаны"], ans: 2 },
+            { type: 'single', points: 1, q: "Барлас ақынның «Шындасаң, шыңға жетерсің» деген сөзі нені білдіреді?", options: ["Тауға шығу", "Абайдың болашақ ұлы ақын боларына сенім", "Байлыққа жету", "Билікке ұмтылу"], ans: 1 }
+        ];
+
+        let userState = {};
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            const totalPoints = questions.reduce((acc, q) => acc + q.points, 0);
+            document.getElementById('score-display').textContent = `0 / ${totalPoints}`;
+            
+            questions.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'bg-gray-900 bg-opacity-60 p-5 rounded border border-gray-700 shadow-lg';
+                let content = `<div class="flex justify-between items-start mb-4"><p class="text-cyan-300 font-bold cyber-font text-lg flex-grow"><span class="text-neon-purple mr-2">#${index + 1}</span> ${q.q}</p><span class="text-xs font-bold bg-blue-900 text-blue-200 px-2 py-1 rounded ml-2 whitespace-nowrap">${q.points} ұпай</span></div>`;
+                
+                if (q.type === 'single') {
+                    content += `<div class="grid grid-cols-1 gap-2">`;
+                    q.options.forEach((opt, i) => { content += `<button onclick="setSingle(${index}, ${i}, this)" class="option-btn text-left p-3 rounded bg-gray-800 text-gray-300 border border-gray-600 hover:text-white transition-all">${opt}</button>`; });
+                    content += `</div>`;
+                } else if (q.type === 'multiple') {
+                    content += `<div class="space-y-2">`;
+                    q.options.forEach((opt, i) => { content += `<label class="flex items-center p-3 rounded bg-gray-800 border border-gray-600 cursor-pointer hover:bg-gray-700 transition-colors"><input type="checkbox" class="cyber-checkbox" onchange="setMultiple(${index}, ${i}, this)"><span class="text-gray-300">${opt}</span></label>`; });
+                    content += `</div>`;
+                } else if (q.type === 'order') {
+                    content += `<div class="space-y-2" id="order-container-${index}">`;
+                    let items = [...q.items]; let shuffled = items.map((_, i) => i).sort(() => Math.random() - 0.5);
+                    userState[index] = shuffled;
+                    shuffled.forEach((itemIdx, pos) => { content += renderOrderItem(index, itemIdx, q.items[itemIdx], pos, items.length); });
+                    content += `</div>`;
+                } else if (q.type === 'match') {
+                    let rightOptions = q.pairs.map((p, i) => `<option value="${i}">${p.right}</option>`).sort(() => Math.random() - 0.5).join('');
+                    content += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                    q.pairs.forEach((pair, i) => { content += `<div class="match-item flex flex-col"><span class="text-neon-blue font-semibold mb-1">${pair.left}</span><select class="cyber-input w-full p-2 rounded text-sm text-white bg-gray-800" onchange="setMatch(${index}, ${i}, this.value)"><option value="">--- Таңдаңыз ---</option>${rightOptions}</select></div>`; });
+                    content += `</div>`;
+                    userState[index] = {}; 
+                } else if (q.type === 'text') {
+                    content += `<div><input type="text" class="cyber-input w-full p-3 rounded text-white" placeholder="Жауабыңызды осында жазыңыз..." oninput="setText(${index}, this.value)"></div>`;
+                }
+                qDiv.innerHTML = content;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function renderOrderItem(qIndex, itemIdx, text, pos, total) {
+            return `<div class="order-item rounded flex items-center justify-between" data-idx="${itemIdx}"><span class="text-sm md:text-base mr-2 flex-grow">${text}</span><div class="flex flex-col gap-1"><button onclick="moveOrder(${qIndex}, ${pos}, -1)" class="bg-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-700" ${pos === 0 ? 'disabled style="opacity:0.3"' : ''}>▲</button><button onclick="moveOrder(${qIndex}, ${pos}, 1)" class="bg-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-700" ${pos === total - 1 ? 'disabled style="opacity:0.3"' : ''}>▼</button></div></div>`;
+        }
+
+        function setSingle(q, o, b) { userState[q] = o; b.parentElement.querySelectorAll('.option-btn').forEach(x => x.classList.remove('selected', 'bg-purple-900')); b.classList.add('selected'); }
+        function setMultiple(q, o, c) { if (!userState[q]) userState[q] = []; if (c.checked) userState[q].push(o); else userState[q] = userState[q].filter(i => i !== o); }
+        function moveOrder(q, p, d) { let a = userState[q]; [a[p], a[p+d]] = [a[p+d], a[p]]; const el = document.getElementById(`order-container-${q}`); let h=''; a.forEach((idx, pos) => h += renderOrderItem(q, idx, questions[q].items[idx], pos, a.length)); el.innerHTML = h; }
+        function setMatch(q, p, v) { if (!userState[q]) userState[q] = {}; userState[q][p] = parseInt(v); }
+        function setText(q, v) { userState[q] = v.trim().toLowerCase(); }
+
+        function checkAnswers() {
+            let s = 0, ms = 0; const items = document.getElementById('quiz-container').children;
+            questions.forEach((q, i) => {
+                const el = items[i]; let c = false; ms += q.points;
+                if (q.type === 'single') { 
+                    if (userState[i] === q.ans) c = true;
+                    const b = el.querySelectorAll('.option-btn'); 
+                    if(userState[i] !== undefined) { if(c) b[userState[i]].classList.add('correct'); else { b[userState[i]].classList.add('wrong'); b[q.ans].classList.add('correct'); } }
+                } else if (q.type === 'multiple') {
+                    const u = userState[i] ? userState[i].sort().join(',') : ''; const a = q.ans.sort().join(',');
+                    if (u === a) c = true; el.style.border = c ? "2px solid lime" : "2px solid red";
+                } else if (q.type === 'order') {
+                    if (JSON.stringify(userState[i] || []) === JSON.stringify(q.ans)) c = true; el.style.border = c ? "2px solid lime" : "2px solid red";
+                } else if (q.type === 'match') {
+                    let all = true; const m = userState[i] || {};
+                    for(let k=0; k<q.pairs.length; k++) if (m[k] !== k) all = false;
+                    if (all) c = true; el.style.border = c ? "2px solid lime" : "2px solid red";
+                } else if (q.type === 'text') {
+                    if (q.ans.some(a => a.toLowerCase() === (userState[i] || ""))) c = true; 
+                    el.querySelector('input').style.border = c ? "2px solid lime" : "2px solid red";
+                }
+                if (c) s += q.points;
+            });
+            const d = document.getElementById('score-display');
+            d.textContent = `${s} / ${ms}`; d.classList.add('scale-125', 'text-green-400');
+            if(s > (ms * 0.75)) playCyberSound('success'); else playCyberSound('error');
+            setTimeout(() => d.classList.remove('scale-125'), 500);
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
